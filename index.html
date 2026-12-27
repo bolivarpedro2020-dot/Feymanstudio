@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FeymanStudio — Reto Oral con Método Feynman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080d1a;
+      --surface: rgba(17, 26, 48, 0.9);
+      --surface-2: #182544;
+      --ink: #f1f5ff;
+      --muted: #98a6c7;
+      --primary: #6366f1;
+      --cyan: #22d3ee;
+      --coral: #fb7185;
+      --ok: #34d399;
+      --line: rgba(148, 163, 184, 0.18);
+      --shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f6fc;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-2: #e7eef9;
+      --ink: #0f172a;
+      --muted: #52607a;
+      --primary: #4f46e5;
+      --cyan: #0891b2;
+      --coral: #e11d48;
+      --ok: #059669;
+      --line: rgba(15, 23, 42, 0.12);
+      --shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(34, 211, 238, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(251, 113, 133, 0.12), transparent 48%),
+        var(--bg);
+    }
+
+    .app { max-width: 920px; margin: 0 auto; padding: 18px 16px 64px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line);
+      backdrop-filter: blur(14px); box-shadow: var(--shadow); position: sticky; top: 12px; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+    }
+    .brand-name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.1rem; }
+    .brand-sub { font-size: 0.74rem; color: var(--muted); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button, select, input {
+      font-family: inherit; border-radius: 13px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--ink); padding: 10px 14px; font-size: 0.9rem;
+    }
+    button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+    button:hover:not(:disabled) { border-color: var(--cyan); }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-grad {
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #fff; border: none; box-shadow: 0 10px 24px rgba(79, 70, 229, 0.32);
+    }
+    .btn-spin {
+      width: 100%; max-width: 390px; padding: 16px 28px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.28rem; font-weight: 700; letter-spacing: 0.02em;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--coral), #f59e0b); color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 14px 34px rgba(251, 113, 133, 0.36), 0 0 22px rgba(245, 158, 11, 0.25);
+    }
+    .btn-spin:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 38px rgba(251, 113, 133, 0.48), 0 0 28px rgba(245, 158, 11, 0.35);
+    }
+    .btn-coral { background: linear-gradient(135deg, var(--coral), #f97316); color: #fff; border: none; }
+
+    .hero { text-align: center; padding: 26px 10px 14px; }
+    .hero h1 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.03em; }
+    .hero h1 span { background: linear-gradient(90deg, var(--cyan), var(--primary), var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p { margin: 10px auto 0; max-width: 580px; color: var(--muted); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+      padding: 22px; box-shadow: var(--shadow); backdrop-filter: blur(14px); margin-top: 14px;
+    }
+
+    .controls-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .segmented { display: inline-flex; background: var(--bg); padding: 4px; border-radius: 14px; border: 1px solid var(--line); gap: 4px; }
+    .seg-btn { border: none; background: transparent; color: var(--muted); padding: 8px 13px; border-radius: 10px; }
+    .seg-btn.active { background: var(--surface-2); color: var(--ink); }
+
+    /* Botón Girar grande arriba del mazo */
+    .spin-header { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 8px 0 22px; }
+
+    /* Mazo 3D tipo ruleta con tarjeta central nítida y borde blanco */
+    .reel-stage {
+      perspective: 1000px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 10px 18px;
+    }
+    .reel-card {
+      border-radius: 20px; padding: 18px 22px; background: var(--surface-2); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .reel-card.top {
+      transform: rotateX(12deg) scale(0.93);
+      opacity: 0.42;
+      filter: blur(1.4px);
+    }
+    .reel-card.bottom {
+      transform: rotateX(-12deg) scale(0.93);
+      opacity: 0.42;
+      filter: blur(1.4px);
+    }
+    .reel-card.active {
+      transform: rotateX(0deg) scale(1.03);
+      opacity: 1;
+      filter: none;
+      z-index: 2;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(125deg, rgba(99, 102, 241, 0.34), rgba(34, 211, 238, 0.18), var(--surface-2));
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 0 26px rgba(255, 255, 255, 0.22),
+        0 18px 42px rgba(2, 6, 23, 0.6);
+      position: relative;
+    }
+    [data-theme="light"] .reel-card.active {
+      border: 2px solid #0f172a;
+      background: linear-gradient(125deg, rgba(79, 70, 229, 0.14), rgba(8, 145, 178, 0.1), #ffffff);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+    }
+    .reel-card.active::before {
+      content: "▶";
+      position: absolute;
+      left: -22px;
+      color: #ffffff;
+      font-size: 1.05rem;
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.9);
+    }
+    [data-theme="light"] .reel-card.active::before { color: var(--primary); text-shadow: none; }
+
+    .reel-card.active .deck-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(34, 211, 238, 0.45), 0 0 2px rgba(255, 255, 255, 0.5);
+    }
+    [data-theme="light"] .reel-card.active .deck-title {
+      color: #0f172a;
+      text-shadow: none;
+    }
+    .reel-card.active .deck-times strong {
+      font-size: 1.08rem;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+    }
+    [data-theme="light"] .reel-card.active .deck-times strong { color: #0f172a; text-shadow: none; }
+
+    .spinning { animation: reelShake 0.14s linear infinite; }
+    @keyframes reelShake {
+      0% { transform: translateY(-4px); }
+      50% { transform: translateY(4px); }
+      100% { transform: translateY(-4px); }
+    }
+
+    .tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 4px 10px; border-radius: 999px;
+      background: rgba(34, 211, 238, 0.16); color: var(--cyan); margin-bottom: 6px;
+    }
+    .deck-title { font-weight: 700; font-size: 1.08rem; }
+    .deck-times { text-align: right; font-size: 0.84rem; color: var(--muted); white-space: nowrap; }
+    .deck-times strong { display: block; color: var(--ink); font-size: 0.98rem; }
+
+    .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .timer { font-family: "Space Grotesk", monospace; font-size: clamp(2rem, 6vw, 3rem); font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .wave-box { margin: 18px 0; padding: 18px; border-radius: 18px; background: var(--bg); border: 1px solid var(--line); }
+    .bars { display: flex; align-items: flex-end; gap: 5px; height: 54px; }
+    .bars i { flex: 1; height: 14%; border-radius: 999px; background: linear-gradient(180deg, var(--cyan), var(--primary)); transition: height 0.08s ease; }
+
+    .mic-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+    .metric { padding: 16px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); }
+    .metric strong { display: block; font-family: "Space Grotesk", sans-serif; font-size: 1.7rem; color: var(--ok); }
+    .feedback-block { padding: 14px 16px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 10px; line-height: 1.55; }
+    .feedback-block h4 { margin: 0 0 6px; font-size: 0.92rem; color: var(--cyan); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-box { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .err { color: var(--coral); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">FS</div>
+        <div>
+          <div class="brand-name">FeymanStudio</div>
+          <div class="brand-sub">Estudio oral · Método Feynman</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnSettings">Ajustes</button>
+        <button id="btnHistory">Historial (<span id="histCount">0</span>)</button>
+        <button id="btnTheme">☀️ / 🌙</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Domina cualquier tema <span>explicándolo en voz alta</span></h1>
+      <p>Sin copiar ni pegar. Estudia a contrarreloj, responde solo con audio y recibe evaluación real.</p>
+    </section>
+
+    <section class="card" id="viewDeck">
+      <div class="controls-bar">
+        <div class="segmented" id="modeSeg">
+          <button class="seg-btn active" data-mode="deck">Mazo curado</button>
+          <button class="seg-btn" data-mode="free">Tema libre</button>
+        </div>
+        <div class="mic-row">
+          <select id="areaFilter" aria-label="Área">
+            <option value="all">Todas las áreas</option>
+            <option value="Filosofía">Filosofía</option>
+            <option value="Ciencia">Ciencia</option>
+            <option value="Historia">Historia</option>
+            <option value="Tecnología">Tecnología</option>
+            <option value="Psicología">Psicología</option>
+            <option value="Economía">Economía</option>
+          </select>
+          <button class="btn-grad" id="btnStart">Iniciar reto</button>
+        </div>
+      </div>
+
+      <div id="freePanel" class="mic-row hidden" style="margin-bottom:14px">
+        <input id="freeTopic" placeholder="Escribe un tema libre (ej. Ciclo Brayton, Teorema de Bayes)..." style="flex:1;min-width:220px" />
+        <button class="btn-grad" id="btnUseFree">Cargar tema</button>
+      </div>
+
+      <div class="spin-header">
+        <button class="btn-spin" id="btnSpin">🎡 Girar mazo</button>
+      </div>
+
+      <div class="reel-stage" id="reelStage"></div>
+    </section>
+
+    <section class="card hidden" id="viewStudy">
+      <div class="stage-head">
+        <div>
+          <span class="tag" id="studyTag">ÁREA</span>
+          <h2 id="studyTitle" style="margin:0">Tema</h2>
+          <div class="muted" id="studyInfo" style="margin-top:4px"></div>
+        </div>
+        <div class="timer" id="studyClock">10:00</div>
+      </div>
+      <div class="mic-row" style="margin-top:18px">
+        <button id="btnStudyPause">Pausar</button>
+        <button class="btn-grad" id="btnGoAudio">Pasar a audio</button>
+        <button id="btnBackDeck">Cambiar tema</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="viewAudio">
+      <div class="stage-head">
+        <div>
+          <span class="tag">Reto oral · Solo audio</span>
+          <h2 id="audioTitle" style="margin:0">Tema</h2>
+        </div>
+        <div class="timer" id="audioClock">01:30</div>
+      </div>
+
+      <div class="wave-box">
+        <div class="bars" id="waveBars"></div>
+        <div class="muted" id="audioStatus" style="margin-top:10px">Pulsa Grabar para activar el micrófono.</div>
+      </div>
+
+      <div class="mic-row">
+        <button class="btn-grad" id="btnRec">🎙️ Grabar</button>
+        <button id="btnPause" disabled>⏸️ Pausar</button>
+        <button class="btn-coral" id="btnStop" disabled>⏹️ Terminar</button>
+      </div>
+
+      <audio id="audioPreview" controls class="hidden" style="width:100%;margin-top:14px"></audio>
+
+      <div class="mic-row" style="margin-top:16px">
+        <button class="btn-grad" id="btnSubmitAudio" disabled>Enviar audio a evaluar</button>
+        <button id="btnAudioBack">Volver a estudio</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="viewResult">
+      <span class="tag">Evaluación Feynman</span>
+      <h2 id="resTitle" style="margin:4px 0 0">Resultado</h2>
+      <div class="score-grid" id="resMetrics"></div>
+      <div class="feedback-block"><h4>Lo que estuvo bien</h4><div id="fbGood"></div></div>
+      <div class="feedback-block"><h4>Lo que faltó profundizar</h4><div id="fbDepth"></div></div>
+      <div class="feedback-block"><h4>Cómo explicarlo mejor</h4><div id="fbFix"></div></div>
+      <div class="mic-row" style="margin-top:14px">
+        <button class="btn-grad" id="btnShare">Compartir en WhatsApp</button>
+        <button id="btnRetry">Reintentar</button>
+        <button id="btnNew">Nuevo tema</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="viewHistory">
+      <div class="stage-head">
+        <h3 style="margin:0">Historial local</h3>
+        <button id="btnCloseHistory">Cerrar</button>
+      </div>
+      <div id="historyList" style="margin-top:12px"></div>
+    </section>
+  </div>
+
+  <!-- Modal discreto de ajustes (solo para pruebas locales / servidor) -->
+  <div id="settingsModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px">Conexión de evaluación</h3>
+      <p class="muted" style="margin:0 0 12px">Cuando publiques en Netlify/Cloudflare, tu servidor ocultará la clave. Para probar en tu PC sin servidor, puedes pegar una clave de prueba aquí.</p>
+      <label class="muted">Ruta del servidor</label>
+      <input id="inpEndpoint" style="width:100%;margin:6px 0 12px" placeholder="/.netlify/functions/evaluar" />
+      <label class="muted">Clave Gemini (opcional, solo pruebas)</label>
+      <input id="inpKey" type="password" style="width:100%;margin:6px 0 14px" placeholder="AIza..." />
+      <div class="mic-row" style="justify-content:flex-end">
+        <button id="btnCancelSettings">Cerrar</button>
+        <button class="btn-grad" id="btnSaveSettings">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOPICS = [
+      // Filosofía
+      { title: "La habitación de Mary", area: "Filosofía", studyMin: 20, speakSec: 90 },
+      { title: "Alegoría de la caverna", area: "Filosofía", studyMin: 12, speakSec: 90 },
+      { title: "El barco de Teseo", area: "Filosofía", studyMin: 10, speakSec: 75 },
+      { title: "Imperativo categórico de Kant", area: "Filosofía", studyMin: 15, speakSec: 90 },
+      { title: "El dilema del tranvía", area: "Filosofía", studyMin: 8, speakSec: 60 },
+
+      // Ciencia
+      { title: "Ciclo Brayton", area: "Ciencia", studyMin: 15, speakSec: 90 },
+      { title: "Paradoja de Fermi", area: "Ciencia", studyMin: 10, speakSec: 75 },
+      { title: "Entropía y segunda ley", area: "Ciencia", studyMin: 15, speakSec: 90 },
+      { title: "Efecto Doppler", area: "Ciencia", studyMin: 10, speakSec: 60 },
+      { title: "Principio de Bernoulli", area: "Ciencia", studyMin: 12, speakSec: 90 },
+
+      // Historia
+      { title: "Crac bursátil de 1929", area: "Historia", studyMin: 12, speakSec: 90 },
+      { title: "Caída del Imperio Romano", area: "Historia", studyMin: 15, speakSec: 90 },
+      { title: "Revolución Industrial", area: "Historia", studyMin: 12, speakSec: 90 },
+      { title: "Imprenta de Gutenberg", area: "Historia", studyMin: 10, speakSec: 75 },
+      { title: "Guerra Fría y la carrera espacial", area: "Historia", studyMin: 15, speakSec: 90 },
+
+      // Tecnología
+      { title: "Problema de la caja negra en IA", area: "Tecnología", studyMin: 10, speakSec: 90 },
+      { title: "Consenso bizantino", area: "Tecnología", studyMin: 15, speakSec: 120 },
+      { title: "Criptografía de clave pública", area: "Tecnología", studyMin: 12, speakSec: 90 },
+      { title: "Protocolo TCP/IP", area: "Tecnología", studyMin: 12, speakSec: 90 },
+      { title: "Computación cuántica (Qubits)", area: "Tecnología", studyMin: 15, speakSec: 90 },
+
+      // Psicología
+      { title: "Sesgo de supervivencia", area: "Psicología", studyMin: 8, speakSec: 60 },
+      { title: "Disonancia cognitiva", area: "Psicología", studyMin: 10, speakSec: 75 },
+      { title: "Efecto Dunning-Kruger", area: "Psicología", studyMin: 8, speakSec: 60 },
+      { title: "Condicionamiento operante", area: "Psicología", studyMin: 10, speakSec: 75 },
+      { title: "Heurística de disponibilidad", area: "Psicología", studyMin: 10, speakSec: 75 },
+
+      // Economía
+      { title: "Coste de oportunidad", area: "Economía", studyMin: 8, speakSec: 60 },
+      { title: "Ley de oferta y demanda", area: "Economía", studyMin: 10, speakSec: 75 },
+      { title: "Inflación y poder adquisitivo", area: "Economía", studyMin: 10, speakSec: 75 },
+      { title: "Ventaja comparativa", area: "Economía", studyMin: 12, speakSec: 90 },
+      { title: "Teoría de juegos (Dilema del prisionero)", area: "Economía", studyMin: 12, speakSec: 90 }
+    ];
+
+    const STORE_ENDPOINT = "feymanstudio_endpoint";
+    const STORE_KEY = "feymanstudio_gemini_key";
+    const STORE_HIST = "feymanstudio_history";
+    const $ = (id) => document.getElementById(id);
+
+    let index = 0, current = null;
+    let studyLeft = 0, studyPaused = false, studyTimer = null;
+    let speakLeft = 0, speakTimer = null;
+    let mediaRecorder = null, chunks = [], audioBlob = null, audioSecs = 0;
+    let audioCtx = null, analyser = null, raf = null, lastReport = null;
+
+    const bars = Array.from({ length: 28 }, () => {
+      const i = document.createElement("i");
+      $("waveBars").appendChild(i);
+      return i;
+    });
+
+    const listByArea = () => $("areaFilter").value === "all" ? TOPICS : TOPICS.filter(t => t.area === $("areaFilter").value);
+
+    function renderReel(spinning = false) {
+      const list = listByArea();
+      index = ((index % list.length) + list.length) % list.length;
+      const prev = list[(index - 1 + list.length) % list.length];
+      const curr = list[index];
+      const next = list[(index + 1) % list.length];
+
+      const row = (t, cls) => `
+        <div class="reel-card ${cls} ${spinning ? "spinning" : ""}">
+          <div><span class="tag">${t.area}</span><div class="deck-title">${t.title}</div></div>
+          <div class="deck-times"><strong>${t.studyMin} min estudio</strong>${t.speakSec}s de audio</div>
+        </div>`;
+      $("reelStage").innerHTML = row(prev, "top") + row(curr, "active") + row(next, "bottom");
+    }
+
+    const showView = (id) => ["viewDeck", "viewStudy", "viewAudio", "viewResult", "viewHistory"].forEach(v => $(v).classList.toggle("hidden", v !== id));
+    const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+    function startStudy(topic) {
+      current = topic;
+      studyLeft = topic.studyMin * 60;
+      studyPaused = false;
+      $("btnStudyPause").textContent = "Pausar";
+      $("studyTag").textContent = topic.area;
+      $("studyTitle").textContent = topic.title;
+      $("studyInfo").textContent = `Tiempo de audio asignado: ${topic.speakSec}s · Sin leer guiones.`;
+      $("studyClock").textContent = fmt(studyLeft);
+      showView("viewStudy");
+      clearInterval(studyTimer);
+      studyTimer = setInterval(() => {
+        if (!studyPaused && studyLeft > 0) { studyLeft--; $("studyClock").textContent = fmt(studyLeft); }
+      }, 1000);
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result).split(",")[1]);
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+      });
+    }
+
+    function computeScore(rubric, secs) {
+      const w = (Number(rubric.accuracy || 0) * 0.4) + (Number(rubric.depth || 0) * 0.3) + (Number(rubric.clarity || 0) * 0.2) + (Number(rubric.feynman || 0) * 0.1);
+      const factor = secs < 12 ? 0.55 : secs < 25 ? 0.82 : 1;
+      return Math.max(0, Math.min(100, Math.round(w * factor)));
+    }
+
+    async function evaluateAudio() {
+      const endpoint = localStorage.getItem(STORE_ENDPOINT) || "/.netlify/functions/evaluar";
+      const directKey = localStorage.getItem(STORE_KEY) || "";
+      const audioBase64 = await blobToBase64(audioBlob);
+      const mimeType = audioBlob.type || "audio/webm";
+      const prompt = `Evalúa este audio de método Feynman sobre "${current.title}" (${audioSecs}s). Sé exigente. Responde SOLO JSON válido: {"accuracy":0-100,"depth":0-100,"clarity":0-100,"feynman":0-100,"well_done":"...","missing_depth":"...","summary_correction":"..."}`;
+
+      let rawText = "";
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic: current.title, seconds: audioSecs, mimeType, audioBase64, prompt })
+        });
+        if (!res.ok) throw new Error("Backend no activo");
+        const data = await res.json();
+        rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data);
+      } catch {
+        if (!directKey) throw new Error("Aún no hay servidor conectado. Abre Ajustes si quieres probar con una clave local.");
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(directKey)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: audioBase64 } }] }] })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || "Error al evaluar");
+        rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      }
+
+      const m = rawText.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error("Respuesta inválida del evaluador.");
+      const rubric = JSON.parse(m[0]);
+      return { rubric, score: computeScore(rubric, audioSecs) };
+    }
+
+    function updateHistoryCount() {
+      $("histCount").textContent = JSON.parse(localStorage.getItem(STORE_HIST) || "[]").length;
+    }
+
+    $("areaFilter").onchange = () => { index = 0; renderReel(); };
+    $("btnSpin").onclick = () => {
+      const list = listByArea();
+      let steps = 0;
+      $("btnSpin").disabled = true;
+      const iv = setInterval(() => {
+        index = Math.floor(Math.random() * list.length);
+        renderReel(true);
+        if (++steps >= 12) { clearInterval(iv); renderReel(false); $("btnSpin").disabled = false; }
+      }, 90);
+    };
+    $("btnStart").onclick = () => startStudy(listByArea()[index]);
+
+    document.querySelectorAll("#modeSeg .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#modeSeg .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const isFree = btn.dataset.mode === "free";
+        $("freePanel").classList.toggle("hidden", !isFree);
+        $("areaFilter").classList.toggle("hidden", isFree);
+        $("btnSpin").classList.toggle("hidden", isFree);
+        $("reelStage").classList.toggle("hidden", isFree);
+      };
+    });
+
+    $("btnUseFree").onclick = () => {
+      const t = $("freeTopic").value.trim();
+      if (t) startStudy({ title: t, area: "Tema libre", studyMin: 10, speakSec: 90 });
+    };
+
+    $("btnStudyPause").onclick = () => { studyPaused = !studyPaused; $("btnStudyPause").textContent = studyPaused ? "Reanudar" : "Pausar"; };
+    $("btnBackDeck").onclick = () => { clearInterval(studyTimer); showView("viewDeck"); };
+
+    $("btnGoAudio").onclick = () => {
+      clearInterval(studyTimer);
+      audioBlob = null; chunks = []; audioSecs = 0; speakLeft = current.speakSec;
+      $("audioTitle").textContent = current.title;
+      $("audioClock").textContent = fmt(speakLeft);
+      $("audioPreview").classList.add("hidden");
+      $("btnSubmitAudio").disabled = true;
+      $("btnRec").disabled = false; $("btnPause").disabled = true; $("btnStop").disabled = true;
+      $("audioStatus").className = "muted";
+      $("audioStatus").textContent = "Pulsa Grabar para activar el micrófono.";
+      showView("viewAudio");
+    };
+
+    $("btnRec").onclick = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        $("audioStatus").className = "err";
+        $("audioStatus").textContent = "Este navegador o enlace no permite micrófono. Ábrelo en HTTPS o localhost.";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        chunks = [];
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          cancelAnimationFrame(raf);
+          bars.forEach(b => (b.style.height = "14%"));
+          audioBlob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          $("audioPreview").src = URL.createObjectURL(audioBlob);
+          $("audioPreview").classList.remove("hidden");
+          $("btnSubmitAudio").disabled = false;
+          $("audioStatus").className = "muted";
+          $("audioStatus").textContent = `Audio listo (${audioSecs}s). Escúchalo o envíalo a evaluar.`;
+        };
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        audioCtx.createMediaStreamSource(stream).connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const loop = () => {
+          analyser.getByteFrequencyData(data);
+          bars.forEach((bar, i) => { bar.style.height = `${Math.max(14, Math.round((data[i % data.length] / 255) * 100))}%`; });
+          raf = requestAnimationFrame(loop);
+        };
+        loop();
+
+        mediaRecorder.start(250);
+        $("btnRec").disabled = true; $("btnPause").disabled = false; $("btnStop").disabled = false;
+        $("audioStatus").className = "muted";
+        $("audioStatus").textContent = "Grabando en vivo...";
+
+        clearInterval(speakTimer);
+        speakTimer = setInterval(() => {
+          if (mediaRecorder?.state === "recording") {
+            audioSecs++;
+            speakLeft = Math.max(0, speakLeft - 1);
+            $("audioClock").textContent = fmt(speakLeft);
+            if (speakLeft === 0) $("btnStop").click();
+          }
+        }, 1000);
+      } catch (err) {
+        $("audioStatus").className = "err";
+        $("audioStatus").textContent = "No se pudo activar el micrófono: " + (err.name === "NotAllowedError" ? "permiso denegado en el navegador." : err.message);
+      }
+    };
+
+    $("btnPause").onclick = () => {
+      if (!mediaRecorder) return;
+      if (mediaRecorder.state === "recording") { mediaRecorder.pause(); $("btnPause").textContent = "▶️ Reanudar"; $("audioStatus").textContent = "Grabación en pausa."; }
+      else if (mediaRecorder.state === "paused") { mediaRecorder.resume(); $("btnPause").textContent = "⏸️ Pausar"; $("audioStatus").textContent = "Grabando..."; }
+    };
+
+    $("btnStop").onclick = () => {
+      clearInterval(speakTimer);
+      $("btnRec").disabled = false; $("btnPause").disabled = true; $("btnPause").textContent = "⏸️ Pausar"; $("btnStop").disabled = true;
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+    };
+
+    $("btnAudioBack").onclick = () => {
+      clearInterval(speakTimer);
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      showView("viewStudy");
+    };
+
+    $("btnSubmitAudio").onclick = async () => {
+      if (!audioBlob) return;
+      $("btnSubmitAudio").disabled = true;
+      $("audioStatus").className = "muted";
+      $("audioStatus").textContent = "Evaluando audio...";
+      try {
+        const { rubric, score } = await evaluateAudio();
+        lastReport = { title: current.title, score, rubric, secs: audioSecs };
+        $("resTitle").textContent = current.title;
+        $("resMetrics").innerHTML = `
+          <div class="metric"><strong>${score}/100</strong>Puntaje app</div>
+          <div class="metric"><strong>${rubric.accuracy}</strong>Precisión</div>
+          <div class="metric"><strong>${rubric.depth}</strong>Profundidad</div>
+          <div class="metric"><strong>${rubric.clarity}</strong>Claridad</div>
+        `;
+        $("fbGood").textContent = rubric.well_done || "—";
+        $("fbDepth").textContent = rubric.missing_depth || "—";
+        $("fbFix").textContent = rubric.summary_correction || "—";
+        const hist = JSON.parse(localStorage.getItem(STORE_HIST) || "[]");
+        hist.unshift({ title: current.title, score, date: new Date().toLocaleDateString() });
+        localStorage.setItem(STORE_HIST, JSON.stringify(hist.slice(0, 30)));
+        updateHistoryCount();
+        showView("viewResult");
+      } catch (err) {
+        $("audioStatus").className = "err";
+        $("audioStatus").textContent = err.message;
+        $("btnSubmitAudio").disabled = false;
+      }
+    };
+
+    $("btnShare").onclick = () => {
+      if (!lastReport) return;
+      const text = `FeymanStudio · ${lastReport.title}: ${lastReport.score}/100 (${lastReport.secs}s)\nFaltó profundizar: ${lastReport.rubric.missing_depth}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    };
+    $("btnRetry").onclick = () => startStudy(current);
+    $("btnNew").onclick = () => showView("viewDeck");
+
+    $("btnSettings").onclick = () => {
+      $("inpEndpoint").value = localStorage.getItem(STORE_ENDPOINT) || "/.netlify/functions/evaluar";
+      $("inpKey").value = localStorage.getItem(STORE_KEY) || "";
+      $("settingsModal").classList.remove("hidden");
+    };
+    $("btnCancelSettings").onclick = () => $("settingsModal").classList.add("hidden");
+    $("btnSaveSettings").onclick = () => {
+      localStorage.setItem(STORE_ENDPOINT, $("inpEndpoint").value.trim() || "/.netlify/functions/evaluar");
+      localStorage.setItem(STORE_KEY, $("inpKey").value.trim());
+      $("settingsModal").classList.add("hidden");
+    };
+
+    $("btnHistory").onclick = () => {
+      const hist = JSON.parse(localStorage.getItem(STORE_HIST) || "[]");
+      $("historyList").innerHTML = hist.length
+        ? hist.map(h => `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><span>${h.title} · <span class="muted">${h.date}</span></span><strong>${h.score}/100</strong></div>`).join("")
+        : "<p class='muted'>Aún no hay retos guardados.</p>";
+      showView("viewHistory");
+    };
+    $("btnCloseHistory").onclick = () => showView("viewDeck");
+    $("btnTheme").onclick = () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; };
+
+    renderReel();
+    updateHistoryCount();
+  </script>
+</body>
+</html>
